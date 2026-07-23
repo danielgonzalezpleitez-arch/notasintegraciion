@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal de Notas - Matemática y Lenguaje</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-hover: rgba(51, 65, 85, 0.8);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --math-color: #38bdf8;
+      --math-gradient: linear-gradient(135deg, #0284c7, #38bdf8);
+      --lang-color: #a855f7;
+      --lang-gradient: linear-gradient(135deg, #7e22ce, #c084fc);
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .header {
+      text-align: center;
+      max-width: 800px;
+      margin-bottom: 2rem;
+      animation: fadeInDown 0.6s ease-out;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #38bdf8, #a855f7, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Controls Bar */
+    .controls-container {
+      width: 100%;
+      max-width: 1200px;
+      margin-bottom: 2rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .search-wrapper svg {
+      position: absolute;
+      left: 1.25rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 3.2rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Main Content Area */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 2rem;
+      width: 100%;
+      max-width: 1200px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @media (max-width: 550px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subject-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 650px;
+    }
+
+    .subject-header {
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .subject-header.math {
+      background: linear-gradient(to right, rgba(2, 132, 199, 0.15), transparent);
+      border-left: 5px solid var(--math-color);
+    }
+
+    .subject-header.lang {
+      background: linear-gradient(to right, rgba(126, 34, 206, 0.15), transparent);
+      border-left: 5px solid var(--lang-color);
+    }
+
+    .subject-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .badge-count {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Student List */
+    .student-list {
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .student-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .student-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+
+    .student-item {
+      background: rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .student-item:hover {
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .student-name {
+      font-weight: 600;
+      color: var(--text-main);
+      font-size: 0.98rem;
+    }
+
+    .student-click-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      padding: 2rem;
+      width: 90%;
+      max-width: 460px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      padding: 0.3rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    .modal-badge.math {
+      background: rgba(2, 132, 199, 0.2);
+      color: var(--math-color);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .modal-badge.lang {
+      background: rgba(126, 34, 206, 0.2);
+      color: var(--lang-color);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+    }
+
+    .modal-student-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      line-height: 1.3;
+    }
+
+    .modal-student-email {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .modal-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .stat-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .nota-aprobada {
+      color: var(--accent-green);
+    }
+
+    .nota-reprobada {
+      color: var(--accent-red);
+    }
+
+    /* Animations */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <h1>Portal de Calificaciones</h1>
+    <p>Selecciona un alumno o utiliza el buscador para consultar el detalle de notas</p>
+  </header>
+
+  <div class="controls-container">
+    <div class="search-wrapper">
+      <svg viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nombre o correo electrónico..." oninput="filterLists()">
+    </div>
+  </div>
+
+  <main class="dashboard-grid">
+    <!-- Sector Matemática -->
+    <section class="subject-card">
+      <div class="subject-header math">
+        <div class="subject-title">
+          <span>📐</span>
+          <h2>Matemática</h2>
+        </div>
+        <span class="badge-count" id="mathCount">0 alumnos</span>
+      </div>
+      <div class="student-list" id="mathList"></div>
+    </section>
+
+    <!-- Sector Lenguaje -->
+    <section class="subject-card">
+      <div class="subject-header lang">
+        <div class="subject-title">
+          <span>📚</span>
+          <h2>Lenguaje</h2>
+        </div>
+        <span class="badge-count" id="langCount">0 alumnos</span>
+      </div>
+      <div class="student-list" id="langList"></div>
+    </section>
+  </main>
+
+  <!-- Modal Detalle -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModalDirect()">&times;</button>
+      <span class="modal-badge" id="modalSubject">Materia</span>
+      <h3 class="modal-student-name" id="modalName">Nombre del Alumno</h3>
+      <div class="modal-student-email">
+        <span>📧</span>
+        <span id="modalEmail">correo@clases.edu.sv</span>
+      </div>
+
+      <div class="modal-stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Puntaje</div>
+          <div class="stat-value" id="modalScore" style="color: #38bdf8;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Nota Final</div>
+          <div class="stat-value" id="modalGrade">0.0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Datos de Matemática cargados desde Matemática.xlsx
+    const MATH_DATA = [
+      {"nombre": "Camila Paola Salazar clavel", "correo": "19987689@clases.edu.sv", "puntaje": 27, "nota": 9.0},
+      {"nombre": "Ester Abigail Salazar Coto", "correo": "4995610@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Manuel Eduardo Gómez Vides", "correo": "19826995@clases.edu.sv", "puntaje": 15, "nota": 5.0},
+      {"nombre": "Valeria Alejandra Curllar Menéndez", "correo": "20155576@clases.edu.sv", "puntaje": 28, "nota": 9.3},
+      {"nombre": "Anderson Roberto Linares Umaña", "correo": "19986168@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Steven Alexander Linares Delgado", "correo": "4995588@clases.edu.sv", "puntaje": 14, "nota": 4.7},
+      {"nombre": "Juan Antonio Funes Platero", "correo": "19963777@clases.edu.sv", "puntaje": 16, "nota": 5.3},
+      {"nombre": "Jhony Marco García Sandoval", "correo": "5022627@clases.edu.sv", "puntaje": 15, "nota": 5.0},
+      {"nombre": "Jonathan Alejandro Hernández Guerra", "correo": "19826996@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Christopher Eduardo Jiménez", "correo": "19726365@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Margarita Abigail Orellana Cárcamo", "correo": "margarita.aurelia.carcamo@clases.edu.sv", "puntaje": 18, "nota": 6.0},
+      {"nombre": "José Luis González Avalos", "correo": "5013222@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Andrea Sofía Recinos Villalobos", "correo": "6302762@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "María Fernanda Hernández Cevallos", "correo": "19968053@clases.edu.sv", "puntaje": 26, "nota": 8.7},
+      {"nombre": "Angel Nicolas Cuèllar Moràn", "correo": "5060835@clases.edu.sv", "puntaje": 16, "nota": 5.3},
+      {"nombre": "Josselyn Adriana Silva Colocho.", "correo": "5013204@clases.edu.sv", "puntaje": 14, "nota": 4.7},
+      {"nombre": "Daniel Alejandro Linares Maldonado", "correo": "6302749@clases.edu.sv", "puntaje": 14, "nota": 4.7},
+      {"nombre": "Daniel Alexander Ramirez Salazar", "correo": "19858252@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Andrés Alexander Aguilar Alvarado", "correo": "19875953@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Emily Natalia Fernández Reyes", "correo": "19826987@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Carlos Mateo Figueroa Romero", "correo": "5453131@clases.edu.sv", "puntaje": 9, "nota": 3.0},
+      {"nombre": "Fernando Joel Leonés Salazar", "correo": "2693639@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Claudia Valeria Calderón Quezada", "correo": "6436669@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Balmoris Gabriel Martínez García", "correo": "19836385@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Anderson Josue Campos Muñoz", "correo": "6831174@clases.edu.sv", "puntaje": 16, "nota": 5.3},
+      {"nombre": "Cesar Edgardo Moran Marroquin", "correo": "19925264@clases.edu.sv", "puntaje": 15, "nota": 5.0},
+      {"nombre": "Iliana Jazmín Martínez Martinez", "correo": "19827636@clases.edu.sv", "puntaje": 18, "nota": 6.0},
+      {"nombre": "Bryan Isaías Durán Escobar", "correo": "19986452@clases.edu.sv", "puntaje": 18, "nota": 6.0},
+      {"nombre": "María José Ayala Lima", "correo": "19982429@clases.edu.sv", "puntaje": 28, "nota": 9.3},
+      {"nombre": "Paolo Alessandro Rivera Menjívar", "correo": "6296769@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "José Eduardo Beltrán Ruiz", "correo": "19854416@clases.edu.sv", "puntaje": 11, "nota": 3.7},
+      {"nombre": "Luis Fernando Ortiz Chicas", "correo": "19819467@clases.edu.sv", "puntaje": 26, "nota": 8.7},
+      {"nombre": "Aristides Emanuel Mojica Manzano", "correo": "6438637@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Luis Ernesto Molina Cortez", "correo": "5303434@clases.edu.sv", "puntaje": 21, "nota": 7.0},
+      {"nombre": "Dayana Paola Meneses Moran", "correo": "19875955@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Dominique Giancarlo Bernal Guardado", "correo": "7281173@clases.edu.sv", "puntaje": 18, "nota": 6.0},
+      {"nombre": "Vanessa Alejandra Molina Rojas", "correo": "19954163@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Bryan de los Santos López Umaña", "correo": "5752261@clases.edu.sv", "puntaje": 11, "nota": 3.7},
+      {"nombre": "Camila Alejandra Siguenza Miranda", "correo": "4032076@clases.edu.sv", "puntaje": 26, "nota": 8.7},
+      {"nombre": "Natalia Stephanie Lima Marroquin", "correo": "4473506@clases.edu.sv", "puntaje": 15, "nota": 5.0},
+      {"nombre": "Fernando José Asencio Flores", "correo": "6334918@clases.edu.sv", "puntaje": 13, "nota": 4.3},
+      {"nombre": "Alexandra Stephannie Rivera Mendoza", "correo": "19877209@clases.edu.sv", "puntaje": 10, "nota": 3.3},
+      {"nombre": "Yancy del Rosario ramos Fajardo", "correo": "20155602@clases.edu.sv", "puntaje": 19, "nota": 6.3},
+      {"nombre": "Stephanie Nahomy Linares Flores", "correo": "20006956@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Cristina Abigail Contreras Jordán", "correo": "5018571@clases.edu.sv", "puntaje": 15, "nota": 5.0},
+      {"nombre": "Christopher Alexander Cuellar Peña", "correo": "5018548@clases.edu.sv", "puntaje": 14, "nota": 4.7},
+      {"nombre": "Valeria Montserrat García Martínez.", "correo": "6657806@clases.edu.sv", "puntaje": 16, "nota": 5.3},
+      {"nombre": "BRYAN RICARDO RAMÍREZ YANEZ", "correo": "5786886@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Josué Giovanni Herrera Marroquín", "correo": "4516728@clases.edu.sv", "puntaje": 21, "nota": 7.0},
+      {"nombre": "Hazel Eunice Méndez Hernández", "correo": "19850968@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Alisson Daniela Villalta Guzmán", "correo": "6408749@clases.edu.sv", "puntaje": 26, "nota": 8.7},
+      {"nombre": "Nahielly Estefany García Merlos", "correo": "19842821@clases.edu.sv", "puntaje": 15, "nota": 5.0},
+      {"nombre": "Katty Monserrat Trejo Cortez", "correo": "19954805@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Nathalie Jeanmilleth Henriquez Chávez", "correo": "6897900@clases.edu.sv", "puntaje": 21, "nota": 7.0}
+    ];
+
+    // Datos de Lenguaje cargados desde Lenguaje.xlsx
+    const LANG_DATA = [
+      {"nombre": "Steven Alexander Linares Delgado", "correo": "4995588@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Daniel Alexander Ramirez Salazar", "correo": "19858252@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Manuel Eduardo Gómez Vides", "correo": "19826995@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Ester Abigail Salazar Coto", "correo": "4995610@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Christopher Eduardo Jiménez", "correo": "19726365@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Dayana Paola Meneses Moran", "correo": "19875955@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Fernando José Asencio Flores", "correo": "6334918@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Daniel Alejandro Linares Maldonado", "correo": "6302749@clases.edu.sv", "puntaje": 19, "nota": 6.3},
+      {"nombre": "Aristides Emanuel Mojica Manzano", "correo": "6438637@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Carlos Mateo Figueroa Romero", "correo": "5453131@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Stephanie Nahomy Linares Flores", "correo": "20006956@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Jhony Marco García Sandoval", "correo": "5022627@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Anderson Roberto Linares Umaña", "correo": "19986168@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Maria José Ayala Lima", "correo": "19982429@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Vanessa Alejandra Molina Rojas", "correo": "19954163@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Paolo Alessandro Rivera Menjívar", "correo": "6296769@clases.edu.sv", "puntaje": 26, "nota": 8.7},
+      {"nombre": "Andrés Alexander Aguilar Alvarado", "correo": "19875953@clases.edu.sv", "puntaje": 21, "nota": 7.0},
+      {"nombre": "Luis Ernesto Molina Cortez", "correo": "5303434@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Angel Nicolas Cuèllar Moràn", "correo": "5060835@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "José Luis González Avalos", "correo": "5013222@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Bryan Isaías Durán Escobar", "correo": "19986452@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Luis Fernando Ortiz Chicas", "correo": "19819467@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Josselyn Adriana Silva Colocho.", "correo": "5013204@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Nicolle Andrea Menjivar Guevara", "correo": "3556670@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Fernando Joel Leones Salazar", "correo": "2693639@clases.edu.sv", "puntaje": 21, "nota": 7.0},
+      {"nombre": "Christopher Alexander Cuéllar Peña", "correo": "5018548@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Balmoris Gabriel Martinez Garcia", "correo": "19836385@clases.edu.sv", "puntaje": 19, "nota": 6.3},
+      {"nombre": "María Fernanda Hernández Cevallos", "correo": "19968053@clases.edu.sv", "puntaje": 26, "nota": 8.7},
+      {"nombre": "Valeria Montserrat García Martínez", "correo": "6657806@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Anderson Josue Campos Muñoz", "correo": "6831174@clases.edu.sv", "puntaje": 21, "nota": 7.0},
+      {"nombre": "Margarita Abigail Orellana Cárcamo", "correo": "margarita.aurelia.carcamo@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Claudia Valeria Calderón Quezada", "correo": "6436669@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Bryan de los Santos López Umaña", "correo": "5752261@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Katty Monserrat Trejo Cortéz", "correo": "19954805@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Jonathan Alejandro Hernández Guerra", "correo": "19826996@clases.edu.sv", "puntaje": 19, "nota": 6.3},
+      {"nombre": "Camila Alejandra Siguenza Miranda", "correo": "4032076@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Natalia Stephanie Lima Marroquin", "correo": "4473506@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "BRYAN RICARDO RAMÍREZ YANEZ", "correo": "5786886@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "César Edgardo Morán Marroquín", "correo": "19925264@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "José Eduardo Beltrán Ruíz", "correo": "19854416@clases.edu.sv", "puntaje": 21, "nota": 7.0},
+      {"nombre": "Cristina Abigail Contreras Jordán", "correo": "5018571@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Valeria Alejandra Cuellar Menéndez", "correo": "20155576@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Andrea Sofia Recinos Villalobos", "correo": "6302762@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Emily Natalia Fernández Reyes", "correo": "19826987@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Juan Antonio Funes Platero", "correo": "19963777@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Alisson Daniela Villalta Guzmán", "correo": "6408749@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Dominique Giancarlo Bernal Guardado", "correo": "7281173@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Hazel Eunice Méndez Hernández", "correo": "19850968@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Josué Giovanni Herrera Marroquín", "correo": "4516728@clases.edu.sv", "puntaje": 23, "nota": 7.7},
+      {"nombre": "Alexandra Stephannie Rivera Mendoza", "correo": "19877209@clases.edu.sv", "puntaje": 24, "nota": 8.0},
+      {"nombre": "Iliana Jazmín Martínez Martinez", "correo": "19827636@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Kevin Orlando Martinez Martinez", "correo": "5065908@clases.edu.sv", "puntaje": 25, "nota": 8.3},
+      {"nombre": "Yancy del Rosario ramos Fajardo", "correo": "20155602@clases.edu.sv", "puntaje": 22, "nota": 7.3},
+      {"nombre": "Nahielly Estefany García Merlos", "correo": "19842821@clases.edu.sv", "puntaje": 20, "nota": 6.7},
+      {"nombre": "Salvador Ernesto Alfaro Cabrera", "correo": "2571887@clases.edu.sv", "puntaje": 25, "nota": 8.3}
+    ];
+
+    function renderList(listElementId, countElementId, data, subjectType) {
+      const listContainer = document.getElementById(listElementId);
+      const countBadge = document.getElementById(countElementId);
+      listContainer.innerHTML = '';
+
+      countBadge.textContent = `${data.length} ${data.length === 1 ? 'alumno' : 'alumnos'}`;
+
+      if (data.length === 0) {
+        listContainer.innerHTML = '<div class="no-results">No se encontraron alumnos</div>';
+        return;
+      }
+
+      data.forEach((student) => {
+        const item = document.createElement('div');
+        item.className = 'student-item';
+        item.onclick = () => openModal(student, subjectType);
+
+        item.innerHTML = `
+          <span class="student-name">${student.nombre}</span>
+          <span class="student-click-hint">Ver detalles &rarr;</span>
+        `;
+        listContainer.appendChild(item);
+      });
+    }
+
+    function filterLists() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+
+      const filteredMath = MATH_DATA.filter(s => 
+        s.nombre.toLowerCase().includes(query) || s.correo.toLowerCase().includes(query)
+      );
+
+      const filteredLang = LANG_DATA.filter(s => 
+        s.nombre.toLowerCase().includes(query) || s.correo.toLowerCase().includes(query)
+      );
+
+      renderList('mathList', 'mathCount', filteredMath, 'Matemática');
+      renderList('langList', 'langCount', filteredLang, 'Lenguaje');
+    }
+
+    function openModal(student, subjectType) {
+      const modal = document.getElementById('modalOverlay');
+      const badge = document.getElementById('modalSubject');
+      const name = document.getElementById('modalName');
+      const email = document.getElementById('modalEmail');
+      const score = document.getElementById('modalScore');
+      const grade = document.getElementById('modalGrade');
+
+      badge.textContent = subjectType;
+      badge.className = `modal-badge ${subjectType === 'Matemática' ? 'math' : 'lang'}`;
+
+      name.textContent = student.nombre;
+      email.textContent = student.correo;
+      score.textContent = student.puntaje;
+
+      const notaVal = parseFloat(student.nota).toFixed(1);
+      grade.textContent = notaVal;
+      grade.className = `stat-value ${parseFloat(student.nota) >= 6.0 ? 'nota-aprobada' : 'nota-reprobada'}`;
+
+      modal.classList.add('active');
+    }
+
+    function closeModal(event) {
+      if (event.target.id === 'modalOverlay') {
+        document.getElementById('modalOverlay').classList.remove('active');
+      }
+    }
+
+    function closeModalDirect() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    // Permitir cerrar modal con la tecla ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModalDirect();
+      }
+    });
+
+    // Inicializar listas
+    renderList('mathList', 'mathCount', MATH_DATA, 'Matemática');
+    renderList('langList', 'langCount', LANG_DATA, 'Lenguaje');
+  </script>
+</body>
+</html>
